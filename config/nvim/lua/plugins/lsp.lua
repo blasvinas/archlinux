@@ -185,7 +185,21 @@ return {
 			tailwindcss = {},
 			dockerls = {},
 			sqlls = {},
-			terraformls = {},
+			terraformls = {
+				-- Use ONE stable root: the git repo, or the file's directory outside git.
+				-- The default root markers ('.terraform', '.git') change after `terraform init`
+				-- creates .terraform, which starts a 2nd terraform-ls for the same files; the
+				-- old one never sees your edits and keeps showing already-fixed errors.
+				root_dir = function(bufnr, on_dir)
+					local fname = vim.api.nvim_buf_get_name(bufnr)
+					on_dir(vim.fs.root(fname, ".git") or vim.fs.dirname(fname))
+				end,
+				-- Let terraform-ls watch .terraform/ and .terraform.lock.hcl, so running `terraform init`
+				-- (new providers/modules) is picked up without restarting the LSP (off by default on Linux)
+				capabilities = {
+					workspace = { didChangeWatchedFiles = { dynamicRegistration = true } },
+				},
+			},
 			jsonls = {},
 			yamlls = {},
 			qmlls = {},
