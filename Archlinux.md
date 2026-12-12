@@ -116,7 +116,7 @@ options root=UUID=<your-root-partition-uuid> rw
 ## Additional steps
 
 - passwd
-- pacman -S networkmanager wpa_supplicant 
+- pacman -S networkmanager wpa_supplicant
 - pacman -S gcc debugedit fakeroot pkgconfig
 - pacman -S sudo git openssh unzip neovim blueman networkmanager wpa_supplicant firefox bluez bluez-utils man-db usbutils
 - exit
@@ -188,10 +188,12 @@ options root=UUID=<your-root-partition-uuid> rw
 - paru -S grim slurp swappy cliphist playerctl jq hyprpolkitagent xdg-desktop-portal-hyprland hyprsunset
 
 ## Clone the repos
-- git clone ssh://git@codeberg.org/blasvinas/archlinux.git
-- git clone ssh://git@codeberg.org/blasvinas/wallpapers.git
+
+- git clone ssh://git@.github.com:blasvinas/archlinux.git
+- git clone ssh://git@github.com:/blasvinas/wallpapers.git
 
 ## Replace coreutils commands with uutils-coreutils
+
 - cd archlinx
 - sh coreutils.sh
 
@@ -204,6 +206,7 @@ options root=UUID=<your-root-partition-uuid> rw
 - vim .config/hypr/hyprland.conf and add env = GTK_THEME, Dracula
 
 ## Configure Dark model
+
 - gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 
 ## Configure Icons
@@ -219,10 +222,12 @@ options root=UUID=<your-root-partition-uuid> rw
 - gsettings get org.gnome.desktop.interface font-name
 
 ## Plasma Login Manager
+
 - sudo mkdir /usr/share/backgrounds/
-- cd /usr/share/backgrounds/ 
+- cd /usr/share/backgrounds/
 - sudo cp /home/blas/wallpapers/background.jpg .
-- sudo nvim /etc/plasmalogin.conf.  Add the following:
+- sudo nvim /etc/plasmalogin.conf. Add the following:
+
 ```
 [Greeter]
 WallpaperPluginId=org.kde.image
@@ -230,6 +235,7 @@ WallpaperPluginId=org.kde.image
 [Greeter][Wallpaper][org.kde.image][General]
 Image=file:///usr/share/backgrounds/background.jpg
 ```
+
 - paru plasma-login-manager
 - sudo systemctl enable --now plasmalogin
 
@@ -297,7 +303,7 @@ paru ledger-live-bin
 
 ## Gnome Impression
 
-- paru polkit-gnome
+- paru polkit-gnome (no needed. Make sure you installed hyprpolkitagent)
 - paru impression
 
 ## Rclone

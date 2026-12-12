@@ -14,6 +14,8 @@ return {
 
 		-- Parsers to always have installed (no-op if already installed; runs in the background)
 		ts.install({
+			"c",
+			"cpp",
 			"lua",
 			"python",
 			"javascript",

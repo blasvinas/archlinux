@@ -23,6 +23,8 @@ return {
 				lua = { "stylua" },
 				python = { "isort", "black" },
 				go = { "gofmt" },
+				c = { "clang-format" },
+				cpp = { "clang-format" },
 				terraform = { "terraform_fmt" },
 				hcl = { "terraform_fmt" },
 			},
