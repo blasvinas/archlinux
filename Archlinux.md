@@ -306,11 +306,138 @@ paru ledger-live-bin
 - paru polkit-gnome (no needed. Make sure you installed hyprpolkitagent)
 - paru impression
 
-## Rclone
+## Mount Google Drive on Arch Linux with `rclone`
 
-- paru rclone
-- mkdir ~/OneDrive
-- rclone config
+This guide covers installing `rclone`, creating a personal Google Cloud OAuth Client ID, configuring the Google Drive remote, and auto-mounting it on login via a `systemd` user service.
+
+---
+
+### 1. Install `rclone`
+
+```bash
+sudo pacman -S rclone
+```
+
+---
+
+### 2. Create a Google Cloud OAuth Client ID
+
+> **Note:** `rclone`'s shared default Google Drive `client_id` is being retired in 2026. Using your own Client ID avoids service interruptions and improves API rate limits. No billing account or credit card is required.
+
+1. **Create a Project:**
+   - Open the [Google Cloud Create Project page](https://console.cloud.google.com/projectcreate).
+   - Name the project (e.g., `rclone-drive`), leave **Location** as **No organization**, and click **Create**.
+   - Ensure the new project is selected in the top-left project picker (`Ctrl + O`).
+
+2. **Enable the Google Drive API:**
+   - Open the [Google Drive API page](https://console.cloud.google.com/apis/library/drive.googleapis.com) and click **Enable**.
+
+3. **Configure the OAuth Consent Screen:**
+   - Go to [Google Auth Platform Overview](https://console.cloud.google.com/auth/overview) and click **Get started**.
+   - **App Information:** Enter an app name (e.g., `rclone`) and select your user support email.
+   - **Audience:** Select **External** (or **Internal** if using a Google Workspace organization account).
+   - **Contact Information:** Enter your email, accept the policy, and click **Create**.
+
+4. **Add API Scopes:**
+   - In the left menu, go to **Data Access → Add or remove scopes**.
+   - Under **Manually add scopes**, add the following URLs, then click **Add to table → Update → Save**:
+     ```text
+     [https://www.googleapis.com/auth/docs](https://www.googleapis.com/auth/docs)
+     [https://www.googleapis.com/auth/drive](https://www.googleapis.com/auth/drive)
+     [https://www.googleapis.com/auth/drive.metadata.readonly](https://www.googleapis.com/auth/drive.metadata.readonly)
+     ```
+
+5. **Add Yourself as a Test User:**
+   - In the left menu, go to **Audience → Test users → + Add users**.
+   - Add the Gmail address of the Google Drive account you are mounting and click **Save**.
+   - _(Optional)_ In **Testing** mode, OAuth tokens expire every 7 days. To avoid weekly re-authentication, publish the app to **In production** under **Audience**.
+
+6. **Create OAuth Credentials:**
+   - In the left menu, go to **Clients → Create client**.
+   - Set **Application type** to **Desktop app** and click **Create**.
+   - Copy and save both the **Client ID** and **Client secret** before closing the dialog.
+
+---
+
+### 3. Configure `rclone`
+
+Run the interactive configuration wizard:
+
+```bash
+rclone config
+```
+
+1. Select `n` to create a **New remote** and name it `gdrive`.
+2. Choose **Google Drive** as the storage type.
+3. Paste your **Client ID** and **Client secret** when prompted.
+4. Accept the defaults for the remaining options and authenticate in the browser window that opens.
+   - If Google displays an _"App isn't verified"_ warning, click **Advanced → Go to rclone (unsafe)**.
+
+#### Updating an Existing Remote
+
+If you already created the `gdrive` remote before setting up your own Client ID:
+
+```bash
+rclone config          # Press 'e' to edit 'gdrive' and enter client_id & client_secret
+rclone config reconnect gdrive:
+```
+
+#### Verify the Connection
+
+```bash
+rclone lsd gdrive:
+```
+
+---
+
+### 4. Auto-Mount on Login (`systemd` User Service)
+
+1. **Create the mount point and systemd user directory:**
+
+   ```bash
+   mkdir -p ~/GoogleDrive ~/.config/systemd/user
+   ```
+
+2. **Create the service file:**
+
+   ```bash
+   nano ~/.config/systemd/user/rclone-gdrive.service
+   ```
+
+   Add the following configuration:
+
+   ```ini
+   [Unit]
+   Description=Rclone Mount for Google Drive
+   After=network-online.target
+   Wants=network-online.target
+
+   [Service]
+   Type=notify
+   ExecStart=/usr/bin/rclone mount gdrive: %h/GoogleDrive \
+     --vfs-cache-mode full \
+     --vfs-cache-max-age 24h \
+     --dir-cache-time 12h
+   ExecStop=/usr/bin/fusermount3 -uz %h/GoogleDrive
+   Restart=on-failure
+   RestartSec=10
+
+   [Install]
+   WantedBy=default.target
+   ```
+
+3. **Enable and start the service:**
+
+   ```bash
+   systemctl --user daemon-reload
+   systemctl --user enable --now rclone-gdrive.service
+   ```
+
+4. **Verify the mount:**
+   ```bash
+   systemctl --user status rclone-gdrive.service
+   ls ~/GoogleDrive
+   ```
 
 ## Virtual Manager
 
